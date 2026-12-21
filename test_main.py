@@ -15,6 +15,8 @@ from pathlib import Path
 from src.wifi_string import build_wifi_string
 from src.qr_builder import generate_qr_image, print_qr_to_terminal
 
+from PIL import Image
+
 
 class TestBuildWifiString(unittest.TestCase):
 
@@ -190,6 +192,20 @@ class TestGenerateQrImage(unittest.TestCase):
                           fill_color="darkblue", back_color="lightyellow")
         self.assertTrue(custom_path.exists())
         self.assertNotEqual(default_path.read_bytes(), custom_path.read_bytes())
+
+    def test_box_size_changes_the_image_size(self):
+        small_path = self.temp_dir / "small.png"
+        large_path = self.temp_dir / "large.png"
+        generate_qr_image("hello", small_path, box_size=5)
+        generate_qr_image("hello", large_path, box_size=20)
+        with Image.open(small_path) as small, Image.open(large_path) as large:
+            self.assertLess(small.width, large.width)
+
+    def test_invalid_box_size_and_border_raise_error(self):
+        with self.assertRaises(ValueError):
+            generate_qr_image("hello", self.temp_dir / "x.png", box_size=0)
+        with self.assertRaises(ValueError):
+            generate_qr_image("hello", self.temp_dir / "x.png", border=-1)
 
     def test_print_qr_to_terminal_outputs_blocks(self):
         captured = io.StringIO()
