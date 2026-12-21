@@ -12,8 +12,28 @@ from pathlib import Path
 
 import qrcode
 
+# Error correction levels, from least to most redundancy. Higher
+# levels keep the code scannable when part of it is damaged or
+# covered, at the cost of a denser grid.
+ERROR_CORRECTION_LEVELS = {
+    "L": qrcode.constants.ERROR_CORRECT_L,
+    "M": qrcode.constants.ERROR_CORRECT_M,
+    "Q": qrcode.constants.ERROR_CORRECT_Q,
+    "H": qrcode.constants.ERROR_CORRECT_H,
+}
 
-def print_qr_to_terminal(data: str) -> None:
+
+def _error_correction(level: str) -> int:
+    try:
+        return ERROR_CORRECTION_LEVELS[level.upper()]
+    except KeyError:
+        raise ValueError(
+            f"Invalid error correction level '{level}'. "
+            "Must be one of: L, M, Q, H"
+        ) from None
+
+
+def print_qr_to_terminal(data: str, error_correction: str = "M") -> None:
     """
     Print the QR code for `data` to the terminal as text blocks,
     so the code can be scanned straight from the screen without
@@ -21,7 +41,7 @@ def print_qr_to_terminal(data: str) -> None:
     """
     qr = qrcode.QRCode(
         version=None,          # None = auto-size based on data length
-        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        error_correction=_error_correction(error_correction),
         border=1,              # keep the printed code compact
     )
     qr.add_data(data)
@@ -32,7 +52,8 @@ def print_qr_to_terminal(data: str) -> None:
 def generate_qr_image(data: str, output_path: Path,
                       fill_color: str = "black",
                       back_color: str = "white",
-                      box_size: int = 10, border: int = 4) -> Path:
+                      box_size: int = 10, border: int = 4,
+                      error_correction: str = "M") -> Path:
     """
     Generate a QR code image encoding `data` and save it as a PNG.
 
@@ -46,6 +67,8 @@ def generate_qr_image(data: str, output_path: Path,
         border: Thickness of the quiet zone border, in modules.
             Scanners expect a quiet zone, so keep this at 4 unless
             the printed layout already provides one.
+        error_correction: Redundancy level, one of "L", "M", "Q", "H".
+            Higher levels survive more damage or covering.
 
     Returns:
         The path the image was saved to (same as output_path, returned
@@ -58,7 +81,7 @@ def generate_qr_image(data: str, output_path: Path,
 
     qr = qrcode.QRCode(
         version=None,          # None = auto-size based on data length
-        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        error_correction=_error_correction(error_correction),
         box_size=box_size,
         border=border,
     )

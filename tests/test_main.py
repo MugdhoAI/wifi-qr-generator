@@ -207,6 +207,16 @@ class TestGenerateQrImage(unittest.TestCase):
         with self.assertRaises(ValueError):
             generate_qr_image("hello", self.temp_dir / "x.png", border=-1)
 
+    def test_high_error_correction_produces_a_file(self):
+        output_path = self.temp_dir / "high.png"
+        result = generate_qr_image("hello", output_path, error_correction="H")
+        self.assertTrue(result.exists())
+
+    def test_invalid_error_correction_raises_error(self):
+        with self.assertRaises(ValueError):
+            generate_qr_image("hello", self.temp_dir / "x.png",
+                              error_correction="Z")
+
     def test_print_qr_to_terminal_outputs_blocks(self):
         captured = io.StringIO()
         with contextlib.redirect_stdout(captured):

@@ -21,7 +21,8 @@ from src.qr_builder import generate_qr_image, print_qr_to_terminal
 def run(ssid: str, password: str, encryption: str, output: str,
         hidden: bool = False, show: bool = False,
         fill_color: str = "black", back_color: str = "white",
-        box_size: int = 10, border: int = 4) -> Path:
+        box_size: int = 10, border: int = 4,
+        error_correction: str = "M") -> Path:
     """
     Build the WiFi QR string and save it as an image.
 
@@ -36,6 +37,7 @@ def run(ssid: str, password: str, encryption: str, output: str,
         back_color: Color of the light QR background.
         box_size: Pixel size of each QR module.
         border: Thickness of the quiet zone border, in modules.
+        error_correction: Redundancy level, one of L, M, Q, H.
 
     Returns:
         The path the QR image was saved to.
@@ -45,9 +47,10 @@ def run(ssid: str, password: str, encryption: str, output: str,
     saved_path = generate_qr_image(wifi_data, output_path,
                                    fill_color=fill_color,
                                    back_color=back_color,
-                                   box_size=box_size, border=border)
+                                   box_size=box_size, border=border,
+                                   error_correction=error_correction)
     if show:
-        print_qr_to_terminal(wifi_data)
+        print_qr_to_terminal(wifi_data, error_correction=error_correction)
     return saved_path
 
 
@@ -93,6 +96,11 @@ def main() -> None:
         "--border", type=int, default=4,
         help="Quiet zone border thickness, in modules. Default: 4."
     )
+    parser.add_argument(
+        "--error-correction", default="M", type=str.upper,
+        choices=["L", "M", "Q", "H"],
+        help="Error correction level, higher survives more damage. Default: M."
+    )
     args = parser.parse_args()
 
     if args.encryption != "nopass" and not args.password:
@@ -103,7 +111,8 @@ def main() -> None:
         saved_path = run(args.ssid, args.password, args.encryption, args.output,
                          hidden=args.hidden, show=args.show,
                          fill_color=args.fill, back_color=args.back,
-                         box_size=args.box_size, border=args.border)
+                         box_size=args.box_size, border=args.border,
+                         error_correction=args.error_correction)
     except ValueError as e:
         print(f"Error: {e}")
         sys.exit(1)
