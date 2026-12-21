@@ -34,6 +34,16 @@ def _escape(value: str) -> str:
     return value
 
 
+def _reject_control_characters(value: str, field: str) -> None:
+    """
+    Reject control characters such as newlines and tabs. They cannot
+    appear in a real SSID or password, and inside the WIFI: string
+    they would corrupt the format scanners parse.
+    """
+    if any(ord(char) < 32 or ord(char) == 127 for char in value):
+        raise ValueError(f"{field} cannot contain control characters.")
+
+
 def _validate_wpa_password(password: str) -> None:
     """
     Check a WPA password against the passphrase rules: 8 to 63
@@ -93,6 +103,8 @@ def build_wifi_string(ssid: str, password: str, encryption: str = "WPA",
     if not ssid.strip():
         raise ValueError("SSID cannot be empty.")
 
+    _reject_control_characters(ssid, "SSID")
+
     # The 802.11 standard limits SSIDs to 32 octets. The limit is in
     # bytes, not characters, so a name with multibyte characters
     # reaches it sooner than its character count suggests.
@@ -109,6 +121,9 @@ def build_wifi_string(ssid: str, password: str, encryption: str = "WPA",
 
     if encryption != "nopass" and not password:
         raise ValueError("Password cannot be empty for WPA or WEP networks.")
+
+    if encryption != "nopass":
+        _reject_control_characters(password, "Password")
 
     if encryption == "WPA":
         _validate_wpa_password(password)

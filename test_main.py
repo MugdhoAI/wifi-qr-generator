@@ -146,6 +146,19 @@ class TestBuildWifiString(unittest.TestCase):
         self.assertEqual(result, "WIFI:T:nopass;S:OpenCafe;;")
 
 
+    def test_control_character_in_ssid_raises_error(self):
+        with self.assertRaises(ValueError):
+            build_wifi_string("My\nNetwork", "mypassword", "WPA")
+
+    def test_control_character_in_password_raises_error(self):
+        with self.assertRaises(ValueError):
+            build_wifi_string("Network", "my\tpassword", "WPA")
+
+    def test_open_network_ignores_password_control_characters(self):
+        result = build_wifi_string("OpenCafe", "bad\npassword", "nopass")
+        self.assertEqual(result, "WIFI:T:nopass;S:OpenCafe;;")
+
+
 class TestGenerateQrImage(unittest.TestCase):
 
     def setUp(self):
