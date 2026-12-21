@@ -10,6 +10,8 @@ code in one place, separate from pure logic.
 
 from pathlib import Path
 
+from qrcode.image.svg import SvgPathImage
+
 import qrcode
 
 # Error correction levels, from least to most redundancy. Higher
@@ -59,7 +61,8 @@ def generate_qr_image(data: str, output_path: Path,
 
     Args:
         data: The text to encode (e.g. a WIFI: connection string).
-        output_path: Where to save the PNG file.
+        output_path: Where to save the image. The suffix picks the
+            format: .png, .jpg, .jpeg, or .svg for vector output.
         fill_color: Color of the dark QR modules. Any Pillow color
             name or hex value, such as "darkblue" or "#1a365d".
         back_color: Color of the light background, same format.
@@ -74,6 +77,11 @@ def generate_qr_image(data: str, output_path: Path,
         The path the image was saved to (same as output_path, returned
         for convenience so calling code can immediately reference it).
     """
+    suffix = output_path.suffix.lower()
+    if suffix not in (".png", ".jpg", ".jpeg", ".svg"):
+        raise ValueError(
+            "Output file must end in .png, .jpg, .jpeg, or .svg."
+        )
     if box_size < 1:
         raise ValueError("Box size must be at least 1.")
     if border < 0:
@@ -88,7 +96,13 @@ def generate_qr_image(data: str, output_path: Path,
     qr.add_data(data)
     qr.make(fit=True)
 
-    image = qr.make_image(fill_color=fill_color, back_color=back_color)
+    if suffix == ".svg":
+        # Vector output scales cleanly for print. The SVG factory
+        # draws dark modules on a transparent background, so the
+        # fill and back colors do not apply here.
+        image = qr.make_image(image_factory=SvgPathImage)
+    else:
+        image = qr.make_image(fill_color=fill_color, back_color=back_color)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     image.save(output_path)
 

@@ -217,6 +217,15 @@ class TestGenerateQrImage(unittest.TestCase):
             generate_qr_image("hello", self.temp_dir / "x.png",
                               error_correction="Z")
 
+    def test_svg_output_writes_vector_markup(self):
+        output_path = self.temp_dir / "code.svg"
+        generate_qr_image("hello", output_path)
+        self.assertIn("<svg", output_path.read_text(encoding="utf-8"))
+
+    def test_unknown_output_suffix_raises_error(self):
+        with self.assertRaises(ValueError):
+            generate_qr_image("hello", self.temp_dir / "code.bmp")
+
     def test_print_qr_to_terminal_outputs_blocks(self):
         captured = io.StringIO()
         with contextlib.redirect_stdout(captured):

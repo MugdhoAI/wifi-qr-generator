@@ -70,7 +70,8 @@ def main() -> None:
     )
     parser.add_argument(
         "--output", default="wifi_qr.png",
-        help="Output PNG file path. Default: wifi_qr.png"
+        help="Output image path, .png, .jpg, .jpeg, or .svg. "
+             "Default: wifi_qr.png"
     )
     parser.add_argument(
         "--hidden", action="store_true",
