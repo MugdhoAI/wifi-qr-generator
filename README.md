@@ -16,8 +16,11 @@ Scan it with a phone camera to connect automatically.
 - **Hidden network support** adds the `H:true` field for SSIDs that are not broadcast, with `--hidden`
 - **Terminal preview** prints the QR code straight to the terminal with `--show`, no need to open the image file
 - **Custom QR colors** pick the module and background colors with `--fill` and `--back`
+- **Size and border controls** set the module pixel size with `--box-size` and the quiet zone border with `--border`
+- **Error correction levels** pick redundancy with `--error-correction` (L, M, Q, or H), higher levels survive more damage or covering
+- **SVG output** name the output with a `.svg` suffix for vector output that scales cleanly for print, alongside PNG and JPEG
 - **Special character escaping** safely handles SSIDs or passwords containing backslashes, semicolons, commas, colons, or double quotes without breaking the QR format
-- **Input validation** rejects invalid encryption types, empty or blank SSIDs, and missing passwords for secured networks before attempting anything. SSIDs are limited to 32 bytes (the 802.11 limit, counted in UTF-8 bytes), and WPA passwords must be 8 to 63 characters, or a 64 character hexadecimal pre-shared key
+- **Input validation** rejects invalid encryption types, empty or blank SSIDs, and missing passwords for secured networks before attempting anything. SSIDs are limited to 32 bytes (the 802.11 limit, counted in UTF-8 bytes), WPA passwords must be 8 to 63 characters, or a 64 character hexadecimal pre-shared key, and WEP keys must be 5 or 13 characters, or a 10 or 26 character hexadecimal key. Encryption names are case insensitive, and control characters in the SSID or password are rejected
 - **Automatic QR sizing** calculates the grid size automatically based on data length
 
 ## Tech Stack
@@ -55,6 +58,12 @@ python main.py --ssid "HiddenNet" --password "secret123" --hidden --show
 
 # Custom QR colors
 python main.py --ssid "MyNetwork" --password "mypassword" --fill darkblue --back lightyellow
+
+# Larger modules, thinner border, highest error correction
+python main.py --ssid "MyNetwork" --password "mypassword" --box-size 16 --border 2 --error-correction H
+
+# SVG output for print
+python main.py --ssid "MyNetwork" --password "mypassword" --output wifi.svg
 ```
 
 ## Project Structure

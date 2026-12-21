@@ -114,7 +114,7 @@ def main() -> None:
                          fill_color=args.fill, back_color=args.back,
                          box_size=args.box_size, border=args.border,
                          error_correction=args.error_correction)
-    except ValueError as e:
+    except (ValueError, OSError) as e:
         print(f"Error: {e}")
         sys.exit(1)
 

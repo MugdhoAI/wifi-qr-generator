@@ -9,8 +9,10 @@ import contextlib
 import io
 import shutil
 import tempfile
+import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from src.wifi_string import build_wifi_string
 from src.qr_builder import generate_qr_image, print_qr_to_terminal
@@ -233,6 +235,40 @@ class TestGenerateQrImage(unittest.TestCase):
         output = captured.getvalue()
         self.assertTrue(output.strip())
         self.assertIn("██", output)
+
+
+class TestCommandLine(unittest.TestCase):
+
+    def setUp(self):
+        self.temp_dir = Path(tempfile.mkdtemp())
+
+    def tearDown(self):
+        shutil.rmtree(self.temp_dir)
+
+    def _run_cli(self, argv):
+        from main import main
+        with patch.object(sys, "argv", ["main.py"] + argv):
+            with contextlib.redirect_stdout(io.StringIO()):
+                main()
+
+    def test_cli_creates_the_qr_image(self):
+        output_path = self.temp_dir / "wifi.png"
+        self._run_cli(["--ssid", "MyNetwork", "--password", "mypassword",
+                       "--output", str(output_path)])
+        self.assertTrue(output_path.exists())
+
+    def test_cli_missing_password_exits_with_error(self):
+        with self.assertRaises(SystemExit) as caught:
+            self._run_cli(["--ssid", "MyNetwork"])
+        self.assertEqual(caught.exception.code, 1)
+
+    def test_cli_unwritable_output_exits_with_error(self):
+        output_dir = self.temp_dir / "wifi.png"
+        output_dir.mkdir()
+        with self.assertRaises(SystemExit) as caught:
+            self._run_cli(["--ssid", "MyNetwork", "--password", "mypassword",
+                           "--output", str(output_dir)])
+        self.assertEqual(caught.exception.code, 1)
 
 
 if __name__ == "__main__":
