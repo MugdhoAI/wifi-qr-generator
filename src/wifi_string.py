@@ -12,6 +12,11 @@ library installed at all.
 
 VALID_ENCRYPTION_TYPES = {"WPA", "WEP", "nopass"}
 
+# Lookup by lowercased name, so "wpa", "Wpa" and "WPA" all mean the
+# same thing and the string that scanners read always carries the
+# canonical spelling.
+_ENCRYPTION_BY_LOWER = {name.lower(): name for name in VALID_ENCRYPTION_TYPES}
+
 
 def _escape(value: str) -> str:
     """
@@ -94,11 +99,13 @@ def build_wifi_string(ssid: str, password: str, encryption: str = "WPA",
     if len(ssid.encode("utf-8")) > 32:
         raise ValueError("SSID cannot be longer than 32 bytes.")
 
-    if encryption not in VALID_ENCRYPTION_TYPES:
+    canonical = _ENCRYPTION_BY_LOWER.get(encryption.strip().lower())
+    if canonical is None:
         raise ValueError(
             f"Invalid encryption type '{encryption}'. "
             f"Must be one of: {', '.join(sorted(VALID_ENCRYPTION_TYPES))}"
         )
+    encryption = canonical
 
     if encryption != "nopass" and not password:
         raise ValueError("Password cannot be empty for WPA or WEP networks.")

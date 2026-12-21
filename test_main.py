@@ -136,6 +136,16 @@ class TestBuildWifiString(unittest.TestCase):
             build_wifi_string("Network", "zzzzzzzzzz", "WEP")
 
 
+    def test_encryption_name_is_case_insensitive(self):
+        for name in ("wpa", "Wpa", " WPA "):
+            result = build_wifi_string("Network", "mypassword", name)
+            self.assertEqual(result, "WIFI:T:WPA;S:Network;P:mypassword;;")
+
+    def test_nopass_name_is_case_insensitive(self):
+        result = build_wifi_string("OpenCafe", "", "NoPass")
+        self.assertEqual(result, "WIFI:T:nopass;S:OpenCafe;;")
+
+
 class TestGenerateQrImage(unittest.TestCase):
 
     def setUp(self):

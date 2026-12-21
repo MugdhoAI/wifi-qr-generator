@@ -57,8 +57,9 @@ def main() -> None:
         help="WiFi password. Not required if --encryption is nopass."
     )
     parser.add_argument(
-        "--encryption", default="WPA", choices=["WPA", "WEP", "nopass"],
-        help="Network encryption type. Default: WPA."
+        "--encryption", default="WPA", type=str.lower,
+        choices=["wpa", "wep", "nopass"],
+        help="Network encryption type, case insensitive. Default: WPA."
     )
     parser.add_argument(
         "--output", default="wifi_qr.png",
