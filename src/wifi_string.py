@@ -47,6 +47,25 @@ def _validate_wpa_password(password: str) -> None:
         raise ValueError("WPA password must be between 8 and 63 characters.")
 
 
+def _validate_wep_password(password: str) -> None:
+    """
+    Check a WEP key against the WEP key rules: 5 or 13 characters for
+    a passphrase style key, or 10 or 26 hexadecimal characters for a
+    raw key. Anything else can never connect, so it is rejected here
+    instead of producing a QR code that silently fails when scanned.
+    """
+    if len(password) in (5, 13):
+        return
+    if len(password) in (10, 26) and all(
+        char in "0123456789abcdefABCDEF" for char in password
+    ):
+        return
+    raise ValueError(
+        "WEP password must be 5 or 13 characters, or a 10 or 26 "
+        "character hexadecimal key."
+    )
+
+
 def build_wifi_string(ssid: str, password: str, encryption: str = "WPA",
                       hidden: bool = False) -> str:
     """
@@ -86,6 +105,9 @@ def build_wifi_string(ssid: str, password: str, encryption: str = "WPA",
 
     if encryption == "WPA":
         _validate_wpa_password(password)
+
+    if encryption == "WEP":
+        _validate_wep_password(password)
 
     escaped_ssid = _escape(ssid)
     hidden_field = ";H:true" if hidden else ""

@@ -48,7 +48,7 @@ python main.py --ssid "MyNetwork" --password "mypassword" --output wifi.png
 python main.py --ssid "CafeWifi" --encryption nopass --output cafe.png
 
 # WEP network
-python main.py --ssid "OldRouter" --password "wepkey123" --encryption WEP
+python main.py --ssid "OldRouter" --password "wepkey1234567" --encryption WEP
 
 # Hidden network, with a terminal preview
 python main.py --ssid "HiddenNet" --password "secret123" --hidden --show

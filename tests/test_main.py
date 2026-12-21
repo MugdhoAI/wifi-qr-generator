@@ -27,9 +27,9 @@ class TestBuildWifiString(unittest.TestCase):
         self.assertEqual(result, "WIFI:T:nopass;S:OpenCafe;;")
 
     def test_special_characters_are_escaped(self):
-        result = build_wifi_string("Weird;Name", "pass:word", "WEP")
+        result = build_wifi_string("Weird;Name", "pass:word1234", "WEP")
         self.assertIn("Weird\\;Name", result)
-        self.assertIn("pass\\:word", result)
+        self.assertIn("pass\\:word1234", result)
 
     def test_double_quotes_are_escaped(self):
         result = build_wifi_string('My "Home" Net', 'say "hi" now', "WPA")
@@ -59,8 +59,8 @@ class TestBuildWifiString(unittest.TestCase):
             build_wifi_string("Network", "", "WEP")
 
     def test_wep_network_format(self):
-        result = build_wifi_string("OldRouter", "wepkey123", "WEP")
-        self.assertEqual(result, "WIFI:T:WEP;S:OldRouter;P:wepkey123;;")
+        result = build_wifi_string("OldRouter", "wepkey1234567", "WEP")
+        self.assertEqual(result, "WIFI:T:WEP;S:OldRouter;P:wepkey1234567;;")
 
     def test_open_network_ignores_password(self):
         result = build_wifi_string("OpenCafe", "shouldbeignored", "nopass")
@@ -116,6 +116,24 @@ class TestBuildWifiString(unittest.TestCase):
     def test_wpa_password_longer_than_64_raises_error(self):
         with self.assertRaises(ValueError):
             build_wifi_string("Network", "a" * 65, "WPA")
+
+
+    def test_wep_password_of_5_characters_is_accepted(self):
+        result = build_wifi_string("Network", "abc12", "WEP")
+        self.assertIn("P:abc12", result)
+
+    def test_wep_hex_keys_are_accepted(self):
+        for key in ("0123456789", "0123456789abcdef0123456789"):
+            result = build_wifi_string("Network", key, "WEP")
+            self.assertIn("P:" + key, result)
+
+    def test_wep_password_of_invalid_length_raises_error(self):
+        with self.assertRaises(ValueError):
+            build_wifi_string("Network", "wepkey123", "WEP")
+
+    def test_wep_non_hex_key_of_hex_length_raises_error(self):
+        with self.assertRaises(ValueError):
+            build_wifi_string("Network", "zzzzzzzzzz", "WEP")
 
 
 class TestGenerateQrImage(unittest.TestCase):
